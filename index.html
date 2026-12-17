@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
@@ -338,11 +338,21 @@
       <!-- ABA 3: RITUAIS -->
       <section class="tab-pane panel" id="tab_rituals">
         <div class="panel-header">
-          <span class="panel-title">Rituais por Círculo</span>
-          <button type="button" class="btn btn-sm btn-crimson" onclick="addRitual()">+ Novo Ritual</button>
+          <span class="panel-title">Rituais do Agente</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-crimson" id="toggleRitualCatalogBtn" onclick="toggleRitualCatalog()">+ Adicionar Ritual</button>
+            <button type="button" class="btn btn-sm" onclick="addRitual()">+ Ritual Manual</button>
+          </div>
         </div>
 
-        <div class="catalog-box">
+        <div class="catalog-box" id="ritualCatalogBox" style="display:none;">
+          <div class="catalog-header">
+            <div>
+              <strong style="font-size:0.9rem;">Biblioteca de Rituais por Círculo</strong>
+              <p class="panel-hint">Escolha o círculo, clique em adicionar e a caixa fecha automaticamente.</p>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="closeRitualCatalog()">Fechar</button>
+          </div>
           <div class="circle-filter-bar" id="circleFilterBar">
             <span class="panel-hint mono" style="margin-right:4px;">CÍRCULO:</span>
             <button type="button" class="circle-btn active" onclick="selectCircle('1º', this)">1º Círculo</button>
