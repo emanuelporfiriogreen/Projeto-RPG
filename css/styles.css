@@ -845,7 +845,24 @@ input:-webkit-autofill:active {
   padding: 6px 9px;
   font-size: 0.82rem;
 }
+.entry-card textarea {
+  background: var(--bg-field);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  width: 100%;
+  resize: vertical;
+  transition: border-color 0.14s ease;
+}
 
+.entry-card textarea:focus {
+  outline: none;
+  border-color: var(--crimson-bright);
+}
 .roll-drawer {
   width: 300px;
   background: var(--bg-elevated);
