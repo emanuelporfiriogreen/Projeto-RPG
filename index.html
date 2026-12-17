@@ -328,6 +328,7 @@
           </select>
           <label for="threatBonusInput">Bônus Margem:</label>
           <input type="number" class="mono" id="threatBonusInput" value="0" title="Ex: -2 reduz margem de 20 para 18" style="width:64px;">
+          <button type="button" class="btn btn-sm" onclick="rollSelectedWeaponHit()">Rolar Acerto</button>
           <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedDamage(false)">Rolar Dano</button>
           <button type="button" class="btn btn-sm" onclick="rollSelectedDamage(true)">Rolar Crítico</button>
         </div>
@@ -366,6 +367,7 @@
         <div class="selector-bar">
           <label for="selectedRitualRoll">Ritual:</label>
           <select id="selectedRitualRoll" style="min-width:185px;"></select>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedRitualSkill()">Rolar Acerto (Ocultismo)</button>
           <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedRitualSkill()">Rolar Ocultismo</button>
           <input type="text" class="mono" id="ritualDamageFormula" aria-label="Fórmula de Dano do Ritual" placeholder="Dano (ex: 4d6)" style="width:140px;">
           <button type="button" class="btn btn-sm" onclick="rollSelectedRitualDamage()">Rolar Dano</button>
