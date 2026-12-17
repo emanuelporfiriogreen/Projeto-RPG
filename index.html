@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>O.R.D.E.M. // Terminal de Operações v0.8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- TELA 1: ENTRAR OU CRIAR MESA -->
+  <section class="gate-screen" id="gateScreen">
+    <div class="gate-card">
+      <div class="gate-badge">● ORDEM PARANORMAL // VERSÃO 0.8</div>
+      <div class="gate-heading">
+        <h1 class="display" id="gateTitle">Entrar na Mesa</h1>
+        <p id="gateSubtitle">Digite o ID e a senha de uma mesa já existente para escolher seu papel e agente.</p>
+      </div>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="modeEnterBtn" onclick="setGateMode('enter')">Entrar em Mesa</button>
+        <button type="button" class="mode-btn" id="modeCreateBtn" onclick="setGateMode('create')">Criar Mesa</button>
+      </div>
+
+      <form id="gateForm" onsubmit="submitGate(event)" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field">
+          <label for="gateRoomId">ID da Mesa</label>
+          <input type="text" id="gateRoomId" placeholder="Ex: fim-da-espiral" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="gateRoomPass">Senha da Mesa</label>
+          <input type="password" id="gateRoomPass" placeholder="Digite a senha" required>
+        </div>
+        <div class="field" id="confirmPassWrap" style="display:none;">
+          <label for="gateRoomPassConfirm">Confirmar Senha</label>
+          <input type="password" id="gateRoomPassConfirm" placeholder="Repita a senha para criar">
+        </div>
+
+        <div class="gate-alert" id="gateAlert"></div>
+
+        <button type="submit" class="btn btn-crimson" id="gateSubmitBtn" style="padding:11px 14px; margin-top:4px;">
+          Continuar
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- TELA 2: SELEÇÃO DE PAPEL (MESTRE OU JOGADOR) ANTES DO AGENTE -->
+  <section class="gate-screen" id="roleScreen" style="display:none;">
+    <div class="gate-card">
+      <div class="gate-badge">● MESA: <span class="mono" id="roleRoomLabel">-</span></div>
+      <div class="gate-heading">
+        <h1 class="display">Quem está acessando?</h1>
+        <p>Escolha o seu papel na mesa antes de selecionar ou abrir a ficha do agente.</p>
+      </div>
+
+      <div class="role-grid">
+        <button type="button" class="role-option" onclick="selectRole('gm')">
+          <strong>Mestre <span class="role-tag">GM</span></strong>
+          <small>Vê todas as rolagens da mesa e gerencia todas as fichas.</small>
+        </button>
+        <button type="button" class="role-option" onclick="selectRole('player')">
+          <strong>Jogador <span class="role-tag" style="background:rgba(56,189,248,0.15); color:#7dd3fc;">Player</span></strong>
+          <small>Vê apenas as próprias rolagens e usa a ficha do seu agente.</small>
+        </button>
+      </div>
+
+      <button type="button" class="btn btn-sm" onclick="leaveRoom()">Voltar / Trocar Mesa</button>
+    </div>
+  </section>
+
+  <!-- TERMINAL PRINCIPAL -->
+  <div class="workspace" id="workspace">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-title display">O.R.D.E.M<span>//</span></div>
+        <div class="status-pill" id="statusPill" title="Conectando...">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Conectando</span>
+        </div>
+      </div>
+
+      <div class="room-box">
+        <div class="room-meta">
+          <small>Mesa ativa</small>
+          <strong class="mono" id="activeRoomLabel">-</strong>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="leaveRoom()">Sair</button>
+      </div>
+
+      <div class="role-banner">
+        <span>Papel: <strong id="currentRoleBadge">-</strong></span>
+        <button type="button" class="btn btn-sm" onclick="backToRoleSelect()">Trocar Papel</button>
+      </div>
+
+      <div id="gmCreateAgentWrap" style="display:flex; flex-direction:column; gap:6px;">
+        <button type="button" class="btn btn-crimson" id="createAgentBtn" onclick="createAgent()">+ Novo Agente</button>
+      </div>
+
+      <div class="agent-list" id="agentList"></div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-sm" id="exportBtn" onclick="exportBackup()">Baixar Backup (.JSON)</button>
+        <button type="button" class="btn btn-sm" id="importBtn" onclick="document.getElementById('backupInput').click()">Restaurar Backup</button>
+        <input type="file" id="backupInput" accept=".json" style="display:none" onchange="importBackup(event)">
+
+        <div class="credits-box">
+          <div>
+            <small style="display:block; font-size:0.6rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-dim);">Criador</small>
+            <strong>Emanuel Porfirio</strong>
+          </div>
+          <span class="version-tag mono">Versão 0.8</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- IDENTIDADE -->
+      <section class="panel identity-grid">
+        <div class="field span-2">
+          <label for="f_name">Nome do Personagem</label>
+          <input type="text" id="f_name" onchange="updateField('name', this.value)">
+        </div>
+        <div class="field">
+          <label for="f_player">Jogador</label>
+          <input type="text" id="f_player" onchange="updateField('player', this.value)">
+        </div>
+        <div class="field">
+          <label for="f_origin">Origem (Automático)</label>
+          <select id="f_origin" onchange="applyOrigin(this.value)"></select>
+        </div>
+        <div class="field">
+          <label for="f_class">Classe</label>
+          <select id="f_class" onchange="updateField('class', this.value)">
+            <option value="Combatente">Combatente</option>
+            <option value="Especialista">Especialista</option>
+            <option value="Ocultista">Ocultista</option>
+            <option value="Mundano">Mundano</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f_trail">Trilha</label>
+          <input type="text" id="f_trail" onchange="updateField('trail', this.value)">
+        </div>
+        <div class="field">
+          <label for="f_nex">NEX (%)</label>
+          <input type="number" class="mono" id="f_nex" min="0" max="99" step="5" onchange="updateNex(Number(this.value))">
+        </div>
+        <div class="field">
+          <label for="f_rank">Patente</label>
+          <select id="f_rank" onchange="updateField('rank', this.value)">
+            <option value="Recruta">Recruta</option>
+            <option value="Operador">Operador</option>
+            <option value="Agente Especial">Agente Especial</option>
+            <option value="Oficial de Operações">Oficial de Operações</option>
+            <option value="Agente de Elite">Agente de Elite</option>
+          </select>
+        </div>
+        <div class="span-all origin-summary" id="originSummary">
+          <span>Escolha uma <strong>Origem</strong> para aplicar perícias treinadas (+5), bônus de status/NEX e poder.</span>
+        </div>
+      </section>
+
+      <!-- ATRIBUTOS & STATUS VITAIS -->
+      <section class="overview-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Atributos</span>
+            <span class="panel-hint">Clique para rolar</span>
+          </div>
+          <div class="attr-grid">
+            <div class="attr-tile">
+              <span class="attr-label" onclick="rollAttribute('AGI')">AGILIDADE</span>
+              <input type="number" class="mono" id="attr_AGI" aria-label="Agilidade" min="0" max="10" onchange="updateAttr('AGI', this.value)">
+              <button type="button" class="attr-roll" onclick="rollAttribute('AGI')">Rolar AGI</button>
+            </div>
+            <div class="attr-tile">
+              <span class="attr-label" onclick="rollAttribute('FOR')">FORÇA</span>
+              <input type="number" class="mono" id="attr_FOR" aria-label="Força" min="0" max="10" onchange="updateAttr('FOR', this.value)">
+              <button type="button" class="attr-roll" onclick="rollAttribute('FOR')">Rolar FOR</button>
+            </div>
+            <div class="attr-tile">
+              <span class="attr-label" onclick="rollAttribute('INT')">INTELECTO</span>
+              <input type="number" class="mono" id="attr_INT" aria-label="Intelecto" min="0" max="10" onchange="updateAttr('INT', this.value)">
+              <button type="button" class="attr-roll" onclick="rollAttribute('INT')">Rolar INT</button>
+            </div>
+            <div class="attr-tile">
+              <span class="attr-label" onclick="rollAttribute('PRE')">PRESENÇA</span>
+              <input type="number" class="mono" id="attr_PRE" aria-label="Presença" min="0" max="10" onchange="updateAttr('PRE', this.value)">
+              <button type="button" class="attr-roll" onclick="rollAttribute('PRE')">Rolar PRE</button>
+            </div>
+            <div class="attr-tile">
+              <span class="attr-label" onclick="rollAttribute('VIG')">VIGOR</span>
+              <input type="number" class="mono" id="attr_VIG" aria-label="Vigor" min="0" max="10" onchange="updateAttr('VIG', this.value)">
+              <button type="button" class="attr-roll" onclick="rollAttribute('VIG')">Rolar VIG</button>
+            </div>
+            <div class="attr-tile">
+              <span class="attr-label" style="cursor:default;">PE / TURNO</span>
+              <input type="number" class="mono" id="f_peTurn" aria-label="PE por Turno" min="1" max="20" onchange="updateField('peTurn', Number(this.value))">
+              <span class="panel-hint">Limite</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Status Vitais & Defesas</span>
+          </div>
+          <div class="vitals-grid">
+            <div class="vital-card">
+              <div class="vital-top">
+                <span style="color:var(--pv)">PONTOS DE VIDA</span>
+                <span class="tag-warn" id="badge_pv">MACHUCADO</span>
+              </div>
+              <div class="meter"><div class="meter-bar" id="bar_pv" style="background:var(--pv); width:100%;"></div></div>
+              <div class="vital-actions">
+                <button type="button" class="btn btn-sm mono" onclick="modVital('pv', -1)">-1</button>
+                <div class="vital-nums mono">
+                  <input type="number" id="v_pvCur" aria-label="PV Atual" onchange="updateVital('pvCur', this.value)">
+                  <span>/</span>
+                  <input type="number" id="v_pvMax" aria-label="PV Máximo" onchange="updateVital('pvMax', this.value)">
+                </div>
+                <button type="button" class="btn btn-sm mono" onclick="modVital('pv', 1)">+1</button>
+              </div>
+            </div>
+
+            <div class="vital-card">
+              <div class="vital-top">
+                <span style="color:var(--pe)">ESFORÇO (PE)</span>
+                <span class="tag-warn" id="badge_pe" style="background:rgba(217,119,6,0.18); color:#fcd34d;">EXAUSTO</span>
+              </div>
+              <div class="meter"><div class="meter-bar" id="bar_pe" style="background:var(--pe); width:100%;"></div></div>
+              <div class="vital-actions">
+                <button type="button" class="btn btn-sm mono" onclick="modVital('pe', -1)">-1</button>
+                <div class="vital-nums mono">
+                  <input type="number" id="v_peCur" aria-label="PE Atual" onchange="updateVital('peCur', this.value)">
+                  <span>/</span>
+                  <input type="number" id="v_peMax" aria-label="PE Máximo" onchange="updateVital('peMax', this.value)">
+                </div>
+                <button type="button" class="btn btn-sm mono" onclick="modVital('pe', 1)">+1</button>
+              </div>
+            </div>
+
+            <div class="vital-card">
+              <div class="vital-top">
+                <span style="color:var(--san)">SANIDADE</span>
+                <span class="tag-warn" id="badge_san" style="background:rgba(56,189,248,0.18); color:#7dd3fc;">PERTURBADO</span>
+              </div>
+              <div class="meter"><div class="meter-bar" id="bar_san" style="background:var(--san); width:100%;"></div></div>
+              <div class="vital-actions">
+                <button type="button" class="btn btn-sm mono" onclick="modVital('san', -1)">-1</button>
+                <div class="vital-nums mono">
+                  <input type="number" id="v_sanCur" aria-label="Sanidade Atual" onchange="updateVital('sanCur', this.value)">
+                  <span>/</span>
+                  <input type="number" id="v_sanMax" aria-label="Sanidade Máxima" onchange="updateVital('sanMax', this.value)">
+                </div>
+                <button type="button" class="btn btn-sm mono" onclick="modVital('san', 1)">+1</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="defenses-grid">
+            <div class="field"><label for="f_def">Defesa</label><input type="number" class="mono" id="f_def" onchange="updateField('def', Number(this.value))"></div>
+            <div class="field"><label for="f_block">Bloqueio (RD)</label><input type="number" class="mono" id="f_block" onchange="updateField('block', Number(this.value))"></div>
+            <div class="field"><label for="f_dodge">Esquiva</label><input type="number" class="mono" id="f_dodge" onchange="updateField('dodge', Number(this.value))"></div>
+            <div class="field"><label for="f_move">Deslocamento</label><input type="text" class="mono" id="f_move" onchange="updateField('move', this.value)"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABAS -->
+      <nav class="tab-strip">
+        <button type="button" class="tab-trigger active" onclick="switchTab('skills', this)">Perícias</button>
+        <button type="button" class="tab-trigger" onclick="switchTab('damage', this)">Dano</button>
+        <button type="button" class="tab-trigger" onclick="switchTab('rituals', this)">Rituais</button>
+        <button type="button" class="tab-trigger" onclick="switchTab('powers', this)">Habilidades</button>
+        <button type="button" class="tab-trigger" onclick="switchTab('inventory', this)">Inventário & Notas</button>
+        <button type="button" class="tab-trigger" id="gmTabBtn" onclick="switchTab('gm', this)" style="margin-left:auto;">Escudo do Mestre</button>
+      </nav>
+
+      <!-- ABA 1: PERÍCIAS -->
+      <section class="tab-pane active panel" id="tab_skills">
+        <div class="panel-header">
+          <span class="panel-title">Perícias</span>
+          <span class="panel-hint">Selecione a perícia e role ou clique no nome</span>
+        </div>
+        <div class="selector-bar">
+          <label for="selectedSkillRoll">Perícia:</label>
+          <select id="selectedSkillRoll" style="min-width:170px;"></select>
+          <label for="extraSkillBonus">Bônus:</label>
+          <input type="number" class="mono" id="extraSkillBonus" value="0" style="width:72px;">
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedSkill()">Rolar Perícia</button>
+        </div>
+        <div class="skills-grid" id="skillsContainer"></div>
+      </section>
+
+      <!-- ABA 2: DANO & ARMAS DE ORDEM -->
+      <section class="tab-pane panel" id="tab_damage">
+        <div class="panel-header">
+          <span class="panel-title">Arsenal & Rolagem de Dano</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="addAllWeaponsToAgent()">+ Carregar Todas as Armas</button>
+            <button type="button" class="btn btn-sm btn-crimson" onclick="addDamageEntry()">+ Dano Manual</button>
+          </div>
+        </div>
+
+        <div class="selector-bar">
+          <label for="weaponCatalogSelect">Arma de Ordem:</label>
+          <select id="weaponCatalogSelect" style="min-width:230px;" onchange="syncWeaponPreview()"></select>
+          <span class="crit-pill mono" id="weaponCatalogInfo">1d4 • Margem 19 • x2</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addWeaponFromCatalog()">Adicionar Arma</button>
+        </div>
+
+        <div class="selector-bar">
+          <label for="selectedDamageRoll">Arma / Dano:</label>
+          <select id="selectedDamageRoll" style="min-width:190px;" onchange="onSelectDamageChange()"></select>
+          <label for="customDamageFormula">Fórmula:</label>
+          <input type="text" class="mono" id="customDamageFormula" placeholder="Ex: 2d8+4" style="width:125px;">
+          <label for="damageMultInput">Crítico:</label>
+          <select id="damageMultInput" class="mono" style="width:68px;">
+            <option value="2">x2</option>
+            <option value="3">x3</option>
+            <option value="4">x4</option>
+          </select>
+          <label for="threatBonusInput">Bônus Margem:</label>
+          <input type="number" class="mono" id="threatBonusInput" value="0" title="Ex: -2 reduz margem de 20 para 18" style="width:64px;">
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedDamage(false)">Rolar Dano</button>
+          <button type="button" class="btn btn-sm" onclick="rollSelectedDamage(true)">Rolar Crítico</button>
+        </div>
+
+        <div class="stack" id="damageContainer"></div>
+      </section>
+
+      <!-- ABA 3: RITUAIS -->
+      <section class="tab-pane panel" id="tab_rituals">
+        <div class="panel-header">
+          <span class="panel-title">Rituais por Círculo</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addRitual()">+ Novo Ritual</button>
+        </div>
+
+        <div class="catalog-box">
+          <div class="circle-filter-bar" id="circleFilterBar">
+            <span class="panel-hint mono" style="margin-right:4px;">CÍRCULO:</span>
+            <button type="button" class="circle-btn active" onclick="selectCircle('1º', this)">1º Círculo</button>
+            <button type="button" class="circle-btn" onclick="selectCircle('2º', this)">2º Círculo</button>
+            <button type="button" class="circle-btn" onclick="selectCircle('3º', this)">3º Círculo</button>
+            <button type="button" class="circle-btn" onclick="selectCircle('4º', this)">4º Círculo</button>
+          </div>
+          <div class="catalog-grid" id="ritualCatalogGrid"></div>
+        </div>
+
+        <div class="selector-bar">
+          <label for="selectedRitualRoll">Ritual:</label>
+          <select id="selectedRitualRoll" style="min-width:185px;"></select>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedRitualSkill()">Rolar Ocultismo</button>
+          <input type="text" class="mono" id="ritualDamageFormula" aria-label="Fórmula de Dano do Ritual" placeholder="Dano (ex: 4d6)" style="width:140px;">
+          <button type="button" class="btn btn-sm" onclick="rollSelectedRitualDamage()">Rolar Dano</button>
+        </div>
+        <div class="stack" id="ritualsContainer"></div>
+      </section>
+
+      <!-- ABA 4: HABILIDADES -->
+      <section class="tab-pane panel" id="tab_powers">
+        <div class="panel-header">
+          <span class="panel-title">Poderes & Habilidades</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addPower()">+ Nova Habilidade</button>
+        </div>
+        <div class="stack" id="powersContainer"></div>
+      </section>
+
+      <!-- ABA 5: INVENTÁRIO & NOTAS -->
+      <section class="tab-pane panel" id="tab_inventory">
+        <div class="panel-header">
+          <span class="panel-title">Inventário (<span class="mono" id="loadSummary">0 / 5</span> espaços)</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addItem()">+ Novo Item</button>
+        </div>
+        <div class="stack" id="inventoryContainer"></div>
+        <div class="field" style="margin-top:16px;">
+          <label for="f_notes">Anotações & Pistas</label>
+          <textarea id="f_notes" rows="6" onchange="updateField('notes', this.value)"></textarea>
+        </div>
+      </section>
+
+      <!-- ABA 6: MESTRE -->
+      <section class="tab-pane panel" id="tab_gm">
+        <div class="panel-header">
+          <span class="panel-title">Iniciativa & Ameaças</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-sm" onclick="sortInitiative()">Ordenar Iniciativa</button>
+            <button type="button" class="btn btn-sm btn-crimson" onclick="addCombatant()">+ Adicionar</button>
+          </div>
+        </div>
+        <div class="stack" id="gmContainer"></div>
+      </section>
+    </main>
+
+    <!-- LOG DE ROLAGENS -->
+    <aside class="roll-drawer">
+      <div class="panel-header" style="margin-bottom:0;">
+        <span class="panel-title" id="rollPanelTitle">Rolagens ao Vivo</span>
+        <button type="button" class="btn btn-sm" id="clearLogBtn" onclick="clearLog()">Limpar</button>
+      </div>
+      <div class="dice-grid">
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 20)">d20</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 12)">d12</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 10)">d10</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 8)">d8</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 6)">d6</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 4)">d4</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 100)">d100</button>
+        <button type="button" class="btn btn-sm" onclick="promptFormula()">Livre</button>
+      </div>
+      <div class="log-stream" id="diceLog"></div>
+    </aside>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
