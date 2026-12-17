@@ -739,12 +739,36 @@ input:-webkit-autofill:active {
   gap: 10px;
 }
 
+.catalog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+#ritualCatalogBox {
+  background: var(--bg-surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 16px;
+  gap: 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 8px;
   max-height: 210px;
   overflow-y: auto;
+}
+
+#ritualCatalogBox .catalog-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  max-height: 300px;
+  gap: 10px;
 }
 
 .catalog-card {
