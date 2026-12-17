@@ -29,6 +29,7 @@ let activeId = localStorage.getItem("ordem_active_agent") || null;
 let combatants = [];
 let unsubs = [];
 let selectedCircle = "1º";
+let ritualCatalogOpen = false;
 
 function isGM() {
   return userRole === "gm";
@@ -117,6 +118,24 @@ window.updateNex = async (val) => {
   await saveAgentToCloud(ag);
 };
 
+function syncRitualCatalogVisibility() {
+  const box = document.getElementById("ritualCatalogBox");
+  const btn = document.getElementById("toggleRitualCatalogBtn");
+  if (box) box.style.display = ritualCatalogOpen ? "flex" : "none";
+  if (btn) btn.textContent = ritualCatalogOpen ? "✕ Fechar Rituais" : "+ Adicionar Ritual";
+}
+
+window.toggleRitualCatalog = () => {
+  ritualCatalogOpen = !ritualCatalogOpen;
+  syncRitualCatalogVisibility();
+  if (ritualCatalogOpen) renderRitualCatalog();
+};
+
+window.closeRitualCatalog = () => {
+  ritualCatalogOpen = false;
+  syncRitualCatalogVisibility();
+};
+
 window.selectCircle = (circle, btn) => {
   selectedCircle = circle;
   document.querySelectorAll("#circleFilterBar .circle-btn").forEach(b => b.classList.remove("active"));
@@ -156,6 +175,8 @@ window.addCatalogRitual = async (circle, idx) => {
     damage: item.damage || "",
     desc: item.desc || ""
   });
+  ritualCatalogOpen = false;
+  syncRitualCatalogVisibility();
   renderAll();
   await saveAgentToCloud(ag);
 };
