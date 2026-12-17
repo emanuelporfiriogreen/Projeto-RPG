@@ -1,4 +1,4 @@
-# O.R.D.E.M. // Terminal de Operações (v0.8)
+# O.R.D.E.M. // Terminal de Operações (v0.1)
 
 Projeto modularizado para rodar no **GitHub Pages** com sincronização em tempo real no **Cloud Firestore**.
 
