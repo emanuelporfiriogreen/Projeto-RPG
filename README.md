@@ -1,20 +1,38 @@
-# O.R.D.E.M. // Terminal de Operações (v0.1)
+O.R.D.E.M. // Terminal de Operações (v0.8)
+Terminal web modular para mesas de Ordem Paranormal RPG, hospedado no GitHub Pages com sincronização em tempo real via Firebase Cloud Firestore (módulos ES).
 
-Projeto modularizado para rodar no **GitHub Pages** com sincronização em tempo real no **Cloud Firestore**.
+Recursos Principais
+Salas e papéis: criação e entrada em mesas protegidas por senha, com modos Mestre (GM) e Jogador e log de rolagens sincronizado.
 
-## Estrutura de Pastas e Arquivos
+Cálculo automático de NEX e Origem: progressão de PV, PE, SAN e PE/turno por classe e atributos (VIG/PRE), respeitando edições manuais (manualVitals), além de caixa condicional de escolha de perícias quando a origem possui opções.
 
-- `index.html`: Estrutura semântica das telas (Acesso/Criação de Mesa, Seleção de Papel e Terminal Principal).
-- `css/styles.css`: Variáveis de tema escuro, grades responsivas e estilos dos componentes.
-- `js/firebase.js`: Inicialização do SDK modular do Firebase e exports do Firestore.
-- `js/data.js`: Catálogos de perícias, origens, rituais por círculo (1º ao 4º) e armas.
-- `js/origin-engine.js`: Criação padrão de agente e recálculo limpo de bônus/perícias/poderes ao trocar origem ou NEX.
-- `js/dice-engine.js`: Rolagens de atributos/perícias (regra de maior/menor dado no d20), fórmulas de dano e margem de ameaça.
-- `js/app.js`: Controle de estado da mesa, permissões de Mestre/Jogador, listeners em tempo real e renderização da interface.
+Arsenal e rolagem integrada: catálogo de armas, botão Acerto direto em cada card de arma (entre o multiplicador de crítico e a margem de ameaça) com detecção automática de Luta ou Pontaria, e cálculo automático de dano.
 
-## Publicação no GitHub Pages
+Rituais e interface: biblioteca colapsável de rituais por círculo, campos de descrição com fundo escuro em textarea e backup/restauração em .JSON.
 
-1. Extraia o conteúdo do `.zip` mantendo a estrutura de pastas (`css/` e `js/`).
-2. Envie todos os arquivos para a raiz do repositório no GitHub.
-3. Ative o **GitHub Pages** na branch principal (`Settings` > `Pages`).
-4. Como `js/app.js` usa `import` nativo de ES Modules, abra sempre via servidor local ou GitHub Pages (não apenas `file://` direto no navegador).
+Estrutura do Repositório
+index.html
+
+README.md
+
+css/styles.css
+
+js/app.js
+
+js/data.js
+
+js/dice-engine.js
+
+js/firebase.js
+
+js/origin-engine.js
+
+Execução e Deploy
+Sirva os arquivos por HTTP/HTTPS (ex.: servidor local ou GitHub Pages) para que os módulos ES (<script type="module">) carreguem corretamente; após o commit, force atualização com Ctrl + F5.
+
+Segurança: evite expor chaves sensíveis diretamente em arquivos públicos do repositório; rotacione credenciais se houver alerta de exposição no Firebase.
+
+Créditos
+Criador: Emanuel Porfirio
+
+Versão: 0.8
