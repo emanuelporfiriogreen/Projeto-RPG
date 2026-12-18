@@ -925,3 +925,57 @@ input:-webkit-autofill:active {
   .sidebar, .roll-drawer { width: 100%; border: none; border-bottom: 1px solid var(--line); height: auto; }
   .main { overflow: visible; }
 }
+.entry-card textarea {
+  background: var(--bg-field);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  width: 100%;
+  resize: vertical;
+  transition: border-color 0.14s ease;
+}
+
+.entry-card textarea:focus {
+  outline: none;
+  border-color: var(--crimson-bright);
+}
+
+.origin-choice-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.origin-choice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.origin-choice-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.origin-choice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-field);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
