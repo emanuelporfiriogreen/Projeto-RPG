@@ -466,14 +466,23 @@ window.addAllWeaponsToAgent = async () => {
   await saveAgentToCloud(ag);
 };
 
-window.onSelectDamageChange = () => {
-  const ag = activeAgent();
-  const idx = Number(document.getElementById("selectedDamageRoll").value);
-  const item = ag && ag.damages && ag.damages[idx];
-  if (!item) return;
-  document.getElementById("customDamageFormula").value = item.formula || "";
-  document.getElementById("damageMultInput").value = String(item.critMult || 2);
-};
+function detectWeaponSkill(weapon) {
+  const txt = `${weapon?.name || ""} ${weapon?.type || ""}`.toLowerCase();
+  const isRanged = /pistola|revólver|revolver|fuzil|rifle|espingarda|submetralhadora|metralhadora|arco|besta|balestra|shuriken|dardo|arma de fogo|balístico|balistico/.test(txt);
+  return isRanged ? "Pontaria" : "Luta";
+}
+
+function getWeaponAutoDamageFormula(ag, weapon) {
+  const base = (weapon?.formula || "").trim();
+  if (!base) return "";
+  const skill = detectWeaponSkill(weapon);
+  const hasMod = /[+-]\s*\d+$/.test(base);
+  if (skill === "Luta" && !hasMod) {
+    const forMod = Number(ag?.attrs?.FOR) || 0;
+    if (forMod !== 0) return `${base}${forMod >= 0 ? "+" : ""}${forMod}`;
+  }
+  return base;
+}
 
 window.rollDamage = async (formula, label, opts = {}) => {
   const rolled = rollDamageFormula(formula, label, opts);
@@ -481,19 +490,23 @@ window.rollDamage = async (formula, label, opts = {}) => {
   await publishRoll(rolled.label, rolled.total, rolled.detail, rolled.crit, rolled.fumble);
 };
 
-window.rollSelectedDamage = async (isCrit = false) => {
+window.rollWeaponHit = async (idx) => {
   const ag = activeAgent();
-  const idx = Number(document.getElementById("selectedDamageRoll").value);
   const item = ag && ag.damages && ag.damages[idx];
-  const formula = document.getElementById("customDamageFormula").value.trim() || (item && item.formula) || "";
-  if (!formula) return alert("Cadastre ou digite uma fórmula de dano.");
+  if (!item) return;
+  const skill = detectWeaponSkill(item);
+  await rollSkill(skill, 0, `Acerto (${skill}) — ${item.name}`);
+};
 
-  const mult = Number(document.getElementById("damageMultInput").value) || (item && item.critMult) || 2;
-  const threatBonus = Number(document.getElementById("threatBonusInput").value) || 0;
-  const critRange = item ? (item.critRange || 20) : 20;
-  const label = item ? item.name : `Dano (${formula})`;
-
-  await rollDamage(formula, label, { isCrit, critMult: mult, critRange, threatBonus });
+window.rollWeaponDamageCard = async (idx, isCrit = false) => {
+  const ag = activeAgent();
+  const item = ag && ag.damages && ag.damages[idx];
+  if (!item) return;
+  const formula = getWeaponAutoDamageFormula(ag, item);
+  if (!formula) return alert("Cadastre uma fórmula de dano.");
+  const cMult = Number(item.critMult) || 2;
+  const cRange = Number(item.critRange) || 20;
+  await rollDamage(formula, item.name, { isCrit, critMult: cMult, critRange: cRange, threatBonus: 0 });
 };
 
 window.createAgent = async () => {
@@ -532,7 +545,7 @@ window.removeList = async (listName, idx) => { const ag = activeAgent(); if (!ag
 window.addDamageEntry = async () => {
   const ag = activeAgent(); if (!ag) return;
   ag.damages = ag.damages || [];
-  ag.damages.push({ name: "Novo Dano", formula: "1d8+2", critRange: 20, critMult: 2, type: "Impacto" });
+  ag.damages.push({ name: "Novo Dano", formula: "1d8", critRange: 20, critMult: 2, type: "Impacto" });
   renderAll(); await saveAgentToCloud(ag);
 };
 
@@ -593,7 +606,7 @@ window.rollSelectedRitualSkill = async () => {
   const ag = activeAgent();
   const idx = Number(document.getElementById("selectedRitualRoll").value);
   const rit = ag && ag.rituals && ag.rituals[idx];
-  await rollSkill("Ocultismo", 0, rit ? `Ocultismo — ${rit.name}` : "Ocultismo");
+  await rollSkill("Ocultismo", 0, rit ? `Acerto (Ocultismo) — ${rit.name}` : "Acerto (Ocultismo)");
 };
 
 window.rollSelectedRitualDamage = async () => {
@@ -616,25 +629,21 @@ window.clearLog = async () => { if (!isGM()) return; if (!confirm("Limpar rolage
 
 function syncSelectors(ag) {
   const skillSel = document.getElementById("selectedSkillRoll");
-  const prevSkill = skillSel.value;
-  skillSel.innerHTML = SKILL_DEFS.map(s => `<option value="${s.name}">${s.name} (${s.attr})</option>`).join("");
-  if (prevSkill && SKILL_DEFS.some(s => s.name === prevSkill)) skillSel.value = prevSkill;
-
-  const dmgSel = document.getElementById("selectedDamageRoll");
-  const prevDmg = dmgSel.value;
-  const damages = (ag && ag.damages) || [];
-  dmgSel.innerHTML = damages.length
-    ? damages.map((d, i) => `<option value="${i}">${d.name} (${d.formula} • ${d.critRange || 20}/x${d.critMult || 2})</option>`).join("")
-    : `<option value="">Sem arma/dano cadastrado</option>`;
-  if (prevDmg !== "" && damages[Number(prevDmg)]) dmgSel.value = prevDmg;
+  if (skillSel) {
+    const prevSkill = skillSel.value;
+    skillSel.innerHTML = SKILL_DEFS.map(s => `<option value="${s.name}">${s.name} (${s.attr})</option>`).join("");
+    if (prevSkill && SKILL_DEFS.some(s => s.name === prevSkill)) skillSel.value = prevSkill;
+  }
 
   const ritSel = document.getElementById("selectedRitualRoll");
-  const prevRit = ritSel.value;
-  const rituals = (ag && ag.rituals) || [];
-  ritSel.innerHTML = rituals.length
-    ? rituals.map((r, i) => `<option value="${i}">${r.name} (${r.element})</option>`).join("")
-    : `<option value="">Sem ritual cadastrado</option>`;
-  if (prevRit !== "" && rituals[Number(prevRit)]) ritSel.value = prevRit;
+  if (ritSel) {
+    const prevRit = ritSel.value;
+    const rituals = (ag && ag.rituals) || [];
+    ritSel.innerHTML = rituals.length
+      ? rituals.map((r, i) => `<option value="${i}">${r.name} (${r.element})</option>`).join("")
+      : `<option value="">Sem ritual cadastrado</option>`;
+    if (prevRit !== "" && rituals[Number(prevRit)]) ritSel.value = prevRit;
+  }
 }
 
 function renderAll() {
@@ -708,10 +717,11 @@ function renderAll() {
 
   const dc = document.getElementById("damageContainer");
   dc.innerHTML = "";
-  const threatBonus = Number(document.getElementById("threatBonusInput")?.value || 0);
   (ag.damages || []).forEach((d, i) => {
-    const cRange = effectiveCritThreshold(d.critRange || 20, threatBonus);
+    const cRange = effectiveCritThreshold(d.critRange || 20, 0);
     const cMult = d.critMult || 2;
+    const skill = detectWeaponSkill(d);
+    const autoFormula = getWeaponAutoDamageFormula(ag, d);
     const card = document.createElement("div");
     card.className = "entry-card";
     card.innerHTML = `
@@ -724,9 +734,10 @@ function renderAll() {
           <option value="3" ${cMult===3?"selected":""}>x3</option>
           <option value="4" ${cMult===4?"selected":""}>x4</option>
         </select>
+        <button type="button" class="btn btn-sm" title="Rolar ${skill} (auto)" onclick="rollWeaponHit(${i})">Acerto</button>
         <span class="crit-pill mono">Margem ${cRange}</span>
-        <button type="button" class="btn btn-sm btn-crimson" onclick="rollDamage('${d.formula}', '${d.name}', { isCrit: false, critMult: ${cMult}, critRange: ${d.critRange || 20}, threatBonus: ${threatBonus} })">Dano</button>
-        <button type="button" class="btn btn-sm" onclick="rollDamage('${d.formula}', '${d.name}', { isCrit: true, critMult: ${cMult}, critRange: ${d.critRange || 20}, threatBonus: ${threatBonus} })">Crítico</button>
+        <button type="button" class="btn btn-sm btn-crimson" title="Dano: ${autoFormula}" onclick="rollWeaponDamageCard(${i}, false)">Dano</button>
+        <button type="button" class="btn btn-sm" onclick="rollWeaponDamageCard(${i}, true)">Crítico</button>
         <button type="button" class="btn-ghost-danger mono" onclick="removeList('damages',${i})">✕</button>
       </div>
     `;
