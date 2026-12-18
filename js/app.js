@@ -104,6 +104,7 @@ window.applyOrigin = async (originName) => {
   const ag = activeAgent();
   if (!ag) return;
   ag.origin = originName;
+  ag.originChosenSkills = [];
   recalculateOrigin(ag);
   renderAll();
   await saveAgentToCloud(ag);
@@ -112,11 +113,62 @@ window.applyOrigin = async (originName) => {
 window.updateNex = async (val) => {
   const ag = activeAgent();
   if (!ag) return;
-  ag.nex = Number(val) || 0;
+  ag.nex = Math.min(99, Math.max(5, Number(val) || 5));
   recalculateOrigin(ag);
   renderAll();
   await saveAgentToCloud(ag);
 };
+
+window.toggleOriginSkillChoice = async (skillName, checked) => {
+  const ag = activeAgent();
+  if (!ag) return;
+  const orig = ORIGINS.find(o => o.name === (ag.origin || ""));
+  const limit = Number(orig?.choiceCount) || 0;
+  const current = new Set(ag.originChosenSkills || []);
+  if (checked) {
+    if (current.size >= limit) return;
+    current.add(skillName);
+  } else {
+    current.delete(skillName);
+  }
+  ag.originChosenSkills = Array.from(current);
+  recalculateOrigin(ag);
+  renderAll();
+  await saveAgentToCloud(ag);
+};
+
+function renderOriginSkillPicker(ag) {
+  const box = document.getElementById("originSkillPicker");
+  const opts = document.getElementById("originChoiceOptions");
+  const hint = document.getElementById("originChoiceHint");
+  if (!box || !opts || !hint) return;
+
+  const orig = ORIGINS.find(o => o.name === (ag.origin || ""));
+  const pool = orig?.choicePool || [];
+  const limit = Number(orig?.choiceCount) || 0;
+
+  if (!orig || limit <= 0 || pool.length === 0) {
+    box.style.display = "none";
+    opts.innerHTML = "";
+    return;
+  }
+
+  ag.originChosenSkills = Array.isArray(ag.originChosenSkills) ? ag.originChosenSkills : [];
+  box.style.display = "flex";
+  hint.textContent = `Selecione ${limit} (${ag.originChosenSkills.length}/${limit})`;
+
+  opts.innerHTML = pool.map(skillName => {
+    const checked = ag.originChosenSkills.includes(skillName);
+    const disabled = !checked && ag.originChosenSkills.length >= limit;
+    return `
+      <label class="origin-choice-chip">
+        <input type="checkbox" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}
+          onchange="toggleOriginSkillChoice('${skillName}', this.checked)">
+        <span>${skillName}</span>
+      </label>
+    `;
+  }).join("");
+}
 
 function syncRitualCatalogVisibility() {
   const box = document.getElementById("ritualCatalogBox");
@@ -441,13 +493,7 @@ window.addWeaponFromCatalog = async () => {
   const w = WEAPON_CATALOG[idx];
   if (!w) return;
   ag.damages = ag.damages || [];
-  ag.damages.push({
-    name: w.name,
-    formula: w.formula,
-    critRange: w.critRange,
-    critMult: w.critMult,
-    type: w.type
-  });
+  ag.damages.push({ name: w.name, formula: w.formula, critRange: w.critRange, critMult: w.critMult, type: w.type });
   renderAll();
   await saveAgentToCloud(ag);
 };
@@ -455,13 +501,7 @@ window.addWeaponFromCatalog = async () => {
 window.addAllWeaponsToAgent = async () => {
   const ag = activeAgent();
   if (!ag) return;
-  ag.damages = WEAPON_CATALOG.map(w => ({
-    name: w.name,
-    formula: w.formula,
-    critRange: w.critRange,
-    critMult: w.critMult,
-    type: w.type
-  }));
+  ag.damages = WEAPON_CATALOG.map(w => ({ name: w.name, formula: w.formula, critRange: w.critRange, critMult: w.critMult, type: w.type }));
   renderAll();
   await saveAgentToCloud(ag);
 };
@@ -534,9 +574,33 @@ window.selectAgent = (id) => {
   if (!isGM()) startListeners();
 };
 
-window.updateField = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = val; renderAll(); await saveAgentToCloud(ag); };
-window.updateAttr = async (attr, val) => { const ag = activeAgent(); if (!ag) return; ag.attrs[attr] = Math.max(0, Number(val) || 0); renderAll(); await saveAgentToCloud(ag); };
-window.updateVital = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = Number(val) || 0; renderAll(); await saveAgentToCloud(ag); };
+window.updateField = async (key, val) => {
+  const ag = activeAgent();
+  if (!ag) return;
+  ag[key] = val;
+  if (key === "class") recalculateOrigin(ag);
+  renderAll();
+  await saveAgentToCloud(ag);
+};
+
+window.updateAttr = async (attr, val) => {
+  const ag = activeAgent();
+  if (!ag) return;
+  ag.attrs[attr] = Math.max(0, Number(val) || 0);
+  if (attr === "VIG" || attr === "PRE") recalculateOrigin(ag);
+  renderAll();
+  await saveAgentToCloud(ag);
+};
+
+window.updateVital = async (key, val) => {
+  const ag = activeAgent();
+  if (!ag) return;
+  ag[key] = Number(val) || 0;
+  if (key === "pvMax" || key === "peMax" || key === "sanMax") ag.manualVitals = true;
+  renderAll();
+  await saveAgentToCloud(ag);
+};
+
 window.modVital = async (type, delta) => { const ag = activeAgent(); if (!ag) return; ag[type + "Cur"] = Math.max(0, (Number(ag[type + "Cur"]) || 0) + delta); renderAll(); await saveAgentToCloud(ag); };
 window.updateSkill = async (name, field, val) => { const ag = activeAgent(); if (!ag) return; ag.skills[name][field] = val; renderAll(); await saveAgentToCloud(ag); };
 window.editList = async (listName, idx, field, val) => { const ag = activeAgent(); if (!ag) return; ag[listName][idx][field] = val; renderAll(); await saveAgentToCloud(ag); };
@@ -671,6 +735,7 @@ function renderAll() {
   });
 
   renderOriginSummary(ag);
+  renderOriginSkillPicker(ag);
 
   ["name", "player", "origin", "class", "trail", "nex", "rank", "peTurn", "def", "block", "dodge", "move", "notes"].forEach(k => {
     const el = document.getElementById("f_" + k);
