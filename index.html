@@ -315,24 +315,6 @@
           <button type="button" class="btn btn-sm btn-crimson" onclick="addWeaponFromCatalog()">Adicionar Arma</button>
         </div>
 
-        <div class="selector-bar">
-          <label for="selectedDamageRoll">Arma / Dano:</label>
-          <select id="selectedDamageRoll" style="min-width:190px;" onchange="onSelectDamageChange()"></select>
-          <label for="customDamageFormula">Fórmula:</label>
-          <input type="text" class="mono" id="customDamageFormula" placeholder="Ex: 2d8+4" style="width:125px;">
-          <label for="damageMultInput">Crítico:</label>
-          <select id="damageMultInput" class="mono" style="width:68px;">
-            <option value="2">x2</option>
-            <option value="3">x3</option>
-            <option value="4">x4</option>
-          </select>
-          <label for="threatBonusInput">Bônus Margem:</label>
-          <input type="number" class="mono" id="threatBonusInput" value="0" title="Ex: -2 reduz margem de 20 para 18" style="width:64px;">
-          <button type="button" class="btn btn-sm" onclick="rollSelectedWeaponHit()">Rolar Acerto</button>
-          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedDamage(false)">Rolar Dano</button>
-          <button type="button" class="btn btn-sm" onclick="rollSelectedDamage(true)">Rolar Crítico</button>
-        </div>
-
         <div class="stack" id="damageContainer"></div>
       </section>
 
@@ -367,7 +349,6 @@
         <div class="selector-bar">
           <label for="selectedRitualRoll">Ritual:</label>
           <select id="selectedRitualRoll" style="min-width:185px;"></select>
-          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedRitualSkill()">Rolar Acerto (Ocultismo)</button>
           <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedRitualSkill()">Rolar Ocultismo</button>
           <input type="text" class="mono" id="ritualDamageFormula" aria-label="Fórmula de Dano do Ritual" placeholder="Dano (ex: 4d6)" style="width:140px;">
           <button type="button" class="btn btn-sm" onclick="rollSelectedRitualDamage()">Rolar Dano</button>
