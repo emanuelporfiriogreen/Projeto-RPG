@@ -29,210 +29,44 @@ export const SKILL_DEFS = [
   { name: "Vontade", attr: "PRE" }
 ];
 
+const ALL_SKILLS = SKILL_DEFS.map((s) => s.name);
+
 export const ORIGINS = [
   { name: "", skills: [], power: "", desc: "" },
-  {
-    name: "Acadêmico",
-    skills: ["Ciências", "Investigação"],
-    power: "Saber é Poder",
-    desc: "Quando faz um teste usando Intelecto, pode gastar 2 PE para somar +5."
-  },
-  {
-    name: "Agente de Saúde",
-    skills: ["Intuição", "Medicina"],
-    power: "Técnica Medicinal",
-    desc: "Cura adicional ao estabilizar ou tratar ferimentos."
-  },
-  {
-    name: "Amnésico",
-    skills: [],
-    choiceCount: 2,
-    choicePool: [
-      "Acrobacia", "Adestramento", "Artes", "Atletismo", "Atualidades", "Ciências",
-      "Crime", "Diplomacia", "Enganação", "Fortitude", "Furtividade", "Iniciativa",
-      "Intimidação", "Intuição", "Investigação", "Luta", "Medicina", "Ocultismo",
-      "Percepção", "Pilotagem", "Pontaria", "Profissão", "Reflexos", "Religião",
-      "Sobrevivência", "Tática", "Tecnologia", "Vontade"
-    ],
-    power: "Lembranças Fragmentadas",
-    desc: "O mestre define ou você escolhe perícias e memórias recuperadas em cena."
-  },
-  {
-    name: "Artista",
-    skills: ["Artes", "Enganação"],
-    power: "Magnum Opus",
-    desc: "Recebe bônus em testes relacionados à sua arte ou influência social."
-  },
-  {
-    name: "Atleta",
-    skills: ["Acrobacia", "Atletismo"],
-    power: "110%",
-    desc: "Pode gastar PE para somar bônus em testes físicos ou deslocamento."
-  },
-  {
-    name: "Chef",
-    skills: ["Fortitude", "Profissão"],
-    power: "Ingrediente Secreto",
-    desc: "Prepara refeições que concedem PE temporários ou bônus em cenas de interlúdio."
-  },
-  {
-    name: "Criminoso",
-    skills: ["Crime", "Furtividade"],
-    power: "O Crime Compensa",
-    desc: "No início de uma missão, recebe um item extra com categoria reduzida em I."
-  },
-  {
-    name: "Cultista Arrependido",
-    skills: ["Ocultismo", "Religião"],
-    power: "Traços do Outro Lado",
-    desc: "Começa com um poder paranormal e sanidade inicial reduzida."
-  },
-  {
-    name: "Desgarrado",
-    skills: ["Fortitude", "Sobrevivência"],
-    power: "Calejado",
-    desc: "Recebe PV extras ou resistência em ambientes hostis."
-  },
-  {
-    name: "Engenheiro",
-    skills: ["Profissão", "Tecnologia"],
-    power: "Ferramenta Favorita",
-    desc: "Reduz categoria de um item favorito e aprimora equipamentos."
-  },
-  {
-    name: "Executivo",
-    skills: ["Diplomacia", "Profissão"],
-    power: "Processo Otimizado",
-    desc: "Ganha recursos extras ou facilita testes em cenas sociais/investigativas."
-  },
-  {
-    name: "Investigador",
-    skills: ["Investigação", "Percepção"],
-    power: "Faro para Pistas",
-    desc: "Recebe bônus ao analisar cenas, documentos e evidências."
-  },
-  {
-    name: "Lutador",
-    skills: ["Luta", "Reflexos"],
-    power: "Mão Pesada",
-    desc: "+2 de dano corpo a corpo pelas mãos."
-  },
-  {
-    name: "Militar",
-    skills: ["Pontaria", "Tática"],
-    power: "Para Bellum",
-    desc: "Recebe bônus de dano com armas de fogo em cenas de combate."
-  },
-  {
-    name: "Operário",
-    skills: ["Fortitude", "Profissão"],
-    power: "Ferramenta de Trabalho",
-    desc: "Aplica bônus de arma simples/ferramenta em testes relacionados."
-  },
-  {
-    name: "Policial",
-    skills: ["Percepção", "Pontaria"],
-    power: "Patrulha",
-    desc: "+2 em Defesa em cenas de investigação ou combate urbano."
-  },
-  {
-    name: "Religioso",
-    skills: ["Religião", "Vontade"],
-    power: "Acalentar",
-    desc: "Auxilia aliados a recuperar sanidade ou resistir ao medo."
-  },
-  {
-    name: "Servidor Público",
-    skills: ["Intuição", "Vontade"],
-    power: "Espírito Cívico",
-    desc: "Ganha bônus ao ajudar aliados em testes estendidos ou de resistência."
-  },
-  {
-    name: "Teórico da Conspiração",
-    skills: ["Investigação", "Ocultismo"],
-    power: "Eu Já Sabia",
-    desc: "Recebe resistência a dano mental/paranormal em situações específicas."
-  },
-  {
-    name: "T.I.",
-    skills: ["Investigação", "Tecnologia"],
-    power: "Motor de Busca",
-    desc: "Facilita consultas técnicas, sistemas e redes durante investigações."
-  },
-  {
-    name: "Trabalhador Rural",
-    skills: ["Adestramento", "Sobrevivência"],
-    power: "Desbravador",
-    desc: "Melhora deslocamento e testes em terrenos naturais."
-  },
-  {
-    name: "Trambiqueiro",
-    skills: ["Crime", "Enganação"],
-    power: "Impostor",
-    desc: "Facilita disfarces, blefes e infiltrações."
-  },
-  {
-    name: "Universitário",
-    skills: ["Atualidades", "Investigação"],
-    power: "Dedicação",
-    desc: "+1 PE adicional e bônus em testes de conhecimento."
-  },
-  {
-    name: "Vítima",
-    skills: ["Reflexos", "Vontade"],
-    power: "Cicatrizes Psicológicas",
-    desc: "Recebe PE extras ao lidar com traumas e cenas de terror."
-  },
-
+  // Livro Básico
+  { name: "Acadêmico", skills: ["Ciências", "Investigação"], power: "Saber é Poder", desc: "Ao usar Intelecto, pode gastar 2 PE para somar +5 no teste." },
+  { name: "Agente de Saúde", skills: ["Intuição", "Medicina"], power: "Técnica Medicinal", desc: "Aumenta a cura ao estabilizar ou tratar ferimentos." },
+  { name: "Amnésico", skills: [], choiceCount: 2, choicePool: ALL_SKILLS, power: "Lembranças Fragmentadas", desc: "Escolha perícias e recupere memórias em cena conforme o Mestre." },
+  { name: "Artista", skills: ["Artes", "Enganação"], power: "Magnum Opus", desc: "Bônus em testes ligados à sua arte ou influência." },
+  { name: "Atleta", skills: ["Acrobacia", "Atletismo"], power: "110%", desc: "Gasta PE para somar bônus em testes físicos ou deslocamento." },
+  { name: "Chef", skills: ["Fortitude", "Profissão"], power: "Ingrediente Secreto", desc: "Prepara refeições com bônus ou PE temporários no interlúdio." },
+  { name: "Criminoso", skills: ["Crime", "Furtividade"], power: "O Crime Compensa", desc: "Recebe um item extra com categoria reduzida em I no início da missão." },
+  { name: "Cultista Arrependido", skills: ["Ocultismo", "Religião"], power: "Traços do Outro Lado", desc: "Começa com um poder paranormal e ajuste inicial de sanidade." },
+  { name: "Desgarrado", skills: ["Fortitude", "Sobrevivência"], power: "Calejado", desc: "Aumenta resistência e sobrevivência em ambientes hostis." },
+  { name: "Engenheiro", skills: ["Profissão", "Tecnologia"], power: "Ferramenta Favorita", desc: "Reduz categoria de um item favorito e facilita reparos." },
+  { name: "Executivo", skills: ["Diplomacia", "Profissão"], power: "Processo Otimizado", desc: "Facilita testes sociais/investigativos e recursos de operação." },
+  { name: "Investigador", skills: ["Investigação", "Percepção"], power: "Faro para Pistas", desc: "Vantagem na análise de cenas, vestígios e documentos." },
+  { name: "Lutador", skills: ["Luta", "Reflexos"], power: "Mão Pesada", desc: "+2 de dano corpo a corpo desarmado." },
+  { name: "Militar", skills: ["Pontaria", "Tática"], power: "Para Bellum", desc: "Bônus de dano com armas de fogo em combate." },
+  { name: "Operário", skills: ["Fortitude", "Profissão"], power: "Ferramenta de Trabalho", desc: "Aplica bônus de ferramenta/arma simples em testes." },
+  { name: "Policial", skills: ["Percepção", "Pontaria"], power: "Patrulha", desc: "+2 em Defesa em cenas urbanas ou de investigação." },
+  { name: "Religioso", skills: ["Religião", "Vontade"], power: "Acalentar", desc: "Auxilia aliados a recuperar sanidade ou resistir ao medo." },
+  { name: "Servidor Público", skills: ["Intuição", "Vontade"], power: "Espírito Cívico", desc: "Bônus ao apoiar aliados em testes estendidos ou resistência." },
+  { name: "Teórico da Conspiração", skills: ["Investigação", "Ocultismo"], power: "Eu Já Sabia", desc: "Resistência a efeitos mentais/paranormais em situações específicas." },
+  { name: "T.I.", skills: ["Investigação", "Tecnologia"], power: "Motor de Busca", desc: "Facilita consultas técnicas, sistemas e redes." },
+  { name: "Trabalhador Rural", skills: ["Adestramento", "Sobrevivência"], power: "Desbravador", desc: "Melhora deslocamento e testes em áreas naturais." },
+  { name: "Trambiqueiro", skills: ["Crime", "Enganação"], power: "Impostor", desc: "Facilita disfarces, blefes e infiltrações." },
+  { name: "Universitário", skills: ["Atualidades", "Investigação"], power: "Dedicação", desc: "+1 PE adicional e apoio em testes de conhecimento." },
+  { name: "Vítima", skills: ["Reflexos", "Vontade"], power: "Cicatrizes Psicológicas", desc: "Recursos extras ao lidar com traumas e cenas de terror." },
   // Sobrevivendo ao Horror (confirmadas)
-  {
-    name: "Astronauta",
-    skills: ["Ciências", "Fortitude"],
-    power: "Superar o Cosmos",
-    desc: "Treinamento extremo para ambientes hostis e isolamento."
-  },
-  {
-    name: "Chef do Outro Lado",
-    skills: ["Ocultismo", "Profissão"],
-    power: "Gastronomia Profana",
-    desc: "Prepara refeições com ingredientes anômalos e efeitos paranormais."
-  },
-  {
-    name: "Colegial",
-    skills: ["Atualidades", "Tecnologia"],
-    power: "Poder da Juventude",
-    desc: "Recupera recursos ou ganha bônus em cenas de grupo."
-  },
-  {
-    name: "Dublê",
-    skills: ["Acrobacia", "Pilotagem"],
-    power: "Corpo Treinado",
-    desc: "Acostumado a quedas, manobras arriscadas e cenas de ação."
-  },
-  {
-    name: "Espírito",
-    skills: ["Intuição", "Ocultismo"],
-    power: "Eco do Outro Lado",
-    desc: "Vínculo incomum com o paranormal e fenômenos espirituais."
-  },
-  {
-    name: "Experimento",
-    skills: ["Atletismo", "Fortitude"],
-    power: "Mutação",
-    desc: "Alterações físicas ou mentais decorrentes de experimentos."
-  },
-  {
-    name: "Personal Trainer",
-    skills: ["Atletismo", "Medicina"],
-    power: "Treino Intensivo",
-    desc: "Orienta e melhora o desempenho físico dos aliados."
-  },
-  {
-    name: "Professor",
-    skills: ["Ciências", "Diplomacia"],
-    power: "Lição Prática",
-    desc: "Ajuda aliados em testes de perícia e investigação."
-  }
+  { name: "Astronauta", skills: ["Ciências", "Fortitude"], power: "Superar o Cosmos", desc: "Adaptação a ambientes hostis e isolamento prolongado." },
+  { name: "Chef do Outro Lado", skills: ["Ocultismo", "Profissão"], power: "Gastronomia Profana", desc: "Refeições com ingredientes anômalos e efeitos paranormais." },
+  { name: "Colegial", skills: ["Atualidades", "Tecnologia"], power: "Poder da Juventude", desc: "Bônus e recuperação em cenas de grupo." },
+  { name: "Dublê", skills: ["Acrobacia", "Pilotagem"], power: "Corpo Treinado", desc: "Resistência e manobras em quedas e cenas de ação." },
+  { name: "Espírito", skills: ["Intuição", "Ocultismo"], power: "Eco do Outro Lado", desc: "Vínculo incomum com fenômenos paranormais." },
+  { name: "Experimento", skills: ["Atletismo", "Fortitude"], power: "Mutação", desc: "Alterações físicas ou mentais decorrentes de experimentos." },
+  { name: "Personal Trainer", skills: ["Atletismo", "Medicina"], power: "Treino Intensivo", desc: "Melhora condicionamento físico de aliados." },
+  { name: "Professor", skills: ["Ciências", "Diplomacia"], power: "Lição Prática", desc: "Apoia aliados em testes de perícia e investigação." }
 ];
 
 export const WEAPON_CATALOG = [
@@ -268,4 +102,58 @@ export const RITUALS_BY_CIRCLE = {
 
 export const CLASS_POWERS_CATALOG = {
   Combatente: [
-    { name: "
+    { name: "Ataque Especial", source: "Classe", peCost: 2, nex: 5, desc: "Gaste PE para ganhar +5 no ataque ou dano." },
+    { name: "Guerreiro (Trilha)", source: "Trilha", peCost: 0, nex: 10, desc: "Acesso à trilha de Guerreiro." },
+    { name: "Operações Especiais (Trilha)", source: "Trilha", peCost: 2, nex: 10, desc: "Acesso à trilha de Operações Especiais." },
+    { name: "Ataque Extra", source: "Classe", peCost: 2, nex: 15, desc: "Realiza um ataque adicional com arma." },
+    { name: "Golpe Demolidor", source: "Classe", peCost: 1, nex: 25, desc: "Aumenta o dano de impacto em cena." },
+    { name: "Potência Máxima", source: "Classe", peCost: 3, nex: 40, desc: "Maximiza dados de dano de um ataque." }
+  ],
+  Especialista: [
+    { name: "Eclético", source: "Classe", peCost: 2, nex: 5, desc: "Treinamento temporário em uma perícia." },
+    { name: "Infiltrador (Trilha)", source: "Trilha", peCost: 0, nex: 10, desc: "Acesso à trilha de Infiltrador." },
+    { name: "Técnico (Trilha)", source: "Trilha", peCost: 1, nex: 10, desc: "Acesso à trilha de Técnico." },
+    { name: "Perito", source: "Classe", peCost: 2, nex: 15, desc: "Soma dado extra em teste pericial." },
+    { name: "Mestre em Armadilhas", source: "Classe", peCost: 2, nex: 25, desc: "Prepara armadilhas com bônus." },
+    { name: "Engenhosidade Suprema", source: "Classe", peCost: 3, nex: 40, desc: "Reduz custos de testes técnicos." }
+  ],
+  Ocultista: [
+    { name: "Escolhido pelo Outro Lado", source: "Classe", peCost: 0, nex: 5, desc: "Aprende ritual extra e reduz custo de PE." },
+    { name: "Conduíte (Trilha)", source: "Trilha", peCost: 1, nex: 10, desc: "Acesso à trilha de Conduíte." },
+    { name: "Flagelador (Trilha)", source: "Trilha", peCost: 0, nex: 10, desc: "Acesso à trilha de Flagelador." },
+    { name: "Graduado (Trilha)", source: "Trilha", peCost: 0, nex: 10, desc: "Acesso à trilha de Graduado." },
+    { name: "Camuflar Ocultismo", source: "Classe", peCost: 1, nex: 15, desc: "Esconde sinais de conjuração." },
+    { name: "Fluxo de Poder", source: "Classe", peCost: 2, nex: 25, desc: "Mantém efeito sustentado com desconto." },
+    { name: "Afinidade Paranormal", source: "Classe", peCost: 3, nex: 40, desc: "Potencializa rituais do elemento." }
+  ],
+  Mundano: [
+    { name: "Sobrevivente", source: "Classe", peCost: 0, nex: 5, desc: "Instinto de preservação em cena." }
+  ]
+};
+
+export const PARANORMAL_POWERS = [
+  { name: "Afortunado", source: "Sangue", peCost: 2, nex: 15, desc: "Refaz teste falho pagando PE." },
+  { name: "Potencial Recompensa", source: "Morte", peCost: 0, nex: 15, desc: "Ganha recurso temporário em cenas críticas." },
+  { name: "Expandir Conhecimento", source: "Conhecimento", peCost: 2, nex: 25, desc: "Aprende poder de outra classe ou perícia." },
+  { name: "Carga de Energia", source: "Energia", peCost: 2, nex: 40, desc: "Adiciona dano elétrico extra." }
+];
+
+export const ITEMS_BY_CATEGORY = {
+  Operacionais: [
+    { name: "Kit de Perícia", cat: "I", spaces: 1, desc: "Bônus em testes de investigação e ciências." },
+    { name: "Lanterna Tática", cat: "I", spaces: 1, desc: "Ilumina área escura sem ocupar 2 mãos." },
+    { name: "Corda (15m)", cat: "I", spaces: 1, desc: "Escalada, amarração e resgate." }
+  ],
+  Proteções: [
+    { name: "Colete Leve", cat: "I", spaces: 2, desc: "+2 de Defesa." },
+    { name: "Proteção Pesada", cat: "II", spaces: 5, desc: "+5 de Defesa e RD conforme regra." }
+  ],
+  Explosivos: [
+    { name: "Granada de Atordoamento", cat: "I", spaces: 1, desc: "Aplica condição em área." },
+    { name: "C4 / Carga Explosiva", cat: "II", spaces: 1, desc: "Alto dano estrutural e em área." }
+  ],
+  Paranormais: [
+    { name: "Amuleto Sagrado", cat: "I", spaces: 1, desc: "Foco ou bônus em resistência/ocultismo." },
+    { name: "Componente Ritualístico", cat: "0", spaces: 1, desc: "Necessário para conjurar rituais." }
+  ]
+};
