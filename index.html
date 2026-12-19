@@ -49,7 +49,7 @@
     </div>
   </section>
 
-  <!-- TELA 2: SELEÇÃO DE PAPEL (MESTRE OU JOGADOR) ANTES DO AGENTE -->
+  <!-- TELA 2: SELEÇÃO DE PAPEL -->
   <section class="gate-screen" id="roleScreen" style="display:none;">
     <div class="gate-card">
       <div class="gate-badge">● MESA: <span class="mono" id="roleRoomLabel">-</span></div>
@@ -148,7 +148,7 @@
         </div>
         <div class="field">
           <label for="f_nex">NEX (%)</label>
-          <input type="number" class="mono" id="f_nex" min="0" max="99" step="5" onchange="updateNex(Number(this.value))">
+          <input type="number" class="mono" id="f_nex" min="5" max="99" step="5" onchange="updateNex(Number(this.value))">
         </div>
         <div class="field">
           <label for="f_rank">Patente</label>
@@ -367,8 +367,31 @@
       <section class="tab-pane panel" id="tab_powers">
         <div class="panel-header">
           <span class="panel-title">Poderes & Habilidades</span>
-          <button type="button" class="btn btn-sm btn-crimson" onclick="addPower()">+ Nova Habilidade</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-crimson" id="togglePowerCatalogBtn" onclick="togglePowerCatalog()">+ Adicionar Habilidade</button>
+            <button type="button" class="btn btn-sm" onclick="addPower()">+ Habilidade Manual</button>
+          </div>
         </div>
+
+        <div class="catalog-box" id="powerCatalogBox" style="display:none;">
+          <div class="catalog-header">
+            <div>
+              <strong style="font-size:0.9rem;">Biblioteca de Habilidades por NEX</strong>
+              <p class="panel-hint">Exibe apenas habilidades da faixa de NEX selecionada.</p>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="closePowerCatalog()">Fechar</button>
+          </div>
+          <div class="circle-filter-bar" id="powerNexFilterBar">
+            <span class="panel-hint mono" style="margin-right:4px;">NEX:</span>
+            <button type="button" class="circle-btn active" onclick="selectPowerNex(5, this)">NEX 5%</button>
+            <button type="button" class="circle-btn" onclick="selectPowerNex(10, this)">NEX 10%</button>
+            <button type="button" class="circle-btn" onclick="selectPowerNex(15, this)">NEX 15%</button>
+            <button type="button" class="circle-btn" onclick="selectPowerNex(25, this)">NEX 25%</button>
+            <button type="button" class="circle-btn" onclick="selectPowerNex(40, this)">NEX 40%+</button>
+          </div>
+          <div class="catalog-grid" id="powerCatalogGrid"></div>
+        </div>
+
         <div class="stack" id="powersContainer"></div>
       </section>
 
@@ -376,8 +399,31 @@
       <section class="tab-pane panel" id="tab_inventory">
         <div class="panel-header">
           <span class="panel-title">Inventário (<span class="mono" id="loadSummary">0 / 5</span> espaços)</span>
-          <button type="button" class="btn btn-sm btn-crimson" onclick="addItem()">+ Novo Item</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-crimson" id="toggleItemCatalogBtn" onclick="toggleItemCatalog()">+ Adicionar Item</button>
+            <button type="button" class="btn btn-sm" onclick="addItem()">+ Item Manual</button>
+          </div>
         </div>
+
+        <div class="catalog-box" id="itemCatalogBox" style="display:none;">
+          <div class="catalog-header">
+            <div>
+              <strong style="font-size:0.9rem;">Biblioteca de Itens por Categoria</strong>
+              <p class="panel-hint">Escolha a categoria e clique em adicionar.</p>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="closeItemCatalog()">Fechar</button>
+          </div>
+          <div class="circle-filter-bar" id="itemCategoryBar">
+            <span class="panel-hint mono" style="margin-right:4px;">CATEGORIA:</span>
+            <button type="button" class="circle-btn active" onclick="selectItemCategory('Operacionais', this)">Operacionais</button>
+            <button type="button" class="circle-btn" onclick="selectItemCategory('Proteções', this)">Proteções</button>
+            <button type="button" class="circle-btn" onclick="selectItemCategory('Explosivos', this)">Explosivos</button>
+            <button type="button" class="circle-btn" onclick="selectItemCategory('Paranormais', this)">Paranormais</button>
+            <button type="button" class="circle-btn" onclick="selectItemCategory('Armas', this)">Armas</button>
+          </div>
+          <div class="catalog-grid" id="itemCatalogGrid"></div>
+        </div>
+
         <div class="stack" id="inventoryContainer"></div>
         <div class="field" style="margin-top:16px;">
           <label for="f_notes">Anotações & Pistas</label>
