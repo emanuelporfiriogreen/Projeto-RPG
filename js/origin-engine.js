@@ -59,6 +59,7 @@ export function createDefaultAgent(name = "Agente 01") {
 
 export function recalculateOrigin(ag, opts = {}) {
   if (!ag) return;
+  ag.attrs = ag.attrs || { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 };
   ag.skills = ag.skills || {};
   Object.keys(ag.skills).forEach(k => {
     if (ag.skills[k]) ag.skills[k].train = 0;
