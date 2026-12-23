@@ -33,7 +33,6 @@ const ALL_SKILLS = SKILL_DEFS.map((s) => s.name);
 
 export const ORIGINS = [
   { name: "", skills: [], power: "", desc: "" },
-  // Livro Básico
   { name: "Acadêmico", skills: ["Ciências", "Investigação"], power: "Saber é Poder", desc: "Ao usar Intelecto, pode gastar 2 PE para somar +5 no teste." },
   { name: "Agente de Saúde", skills: ["Intuição", "Medicina"], power: "Técnica Medicinal", desc: "Aumenta a cura ao estabilizar ou tratar ferimentos." },
   { name: "Amnésico", skills: [], choiceCount: 2, choicePool: ALL_SKILLS, power: "Lembranças Fragmentadas", desc: "Escolha perícias e recupere memórias em cena conforme o Mestre." },
@@ -58,7 +57,6 @@ export const ORIGINS = [
   { name: "Trambiqueiro", skills: ["Crime", "Enganação"], power: "Impostor", desc: "Facilita disfarces, blefes e infiltrações." },
   { name: "Universitário", skills: ["Atualidades", "Investigação"], power: "Dedicação", desc: "+1 PE adicional e apoio em testes de conhecimento." },
   { name: "Vítima", skills: ["Reflexos", "Vontade"], power: "Cicatrizes Psicológicas", desc: "Recursos extras ao lidar com traumas e cenas de terror." },
-  // Sobrevivendo ao Horror (confirmadas)
   { name: "Astronauta", skills: ["Ciências", "Fortitude"], power: "Superar o Cosmos", desc: "Adaptação a ambientes hostis e isolamento prolongado." },
   { name: "Chef do Outro Lado", skills: ["Ocultismo", "Profissão"], power: "Gastronomia Profana", desc: "Refeições com ingredientes anômalos e efeitos paranormais." },
   { name: "Colegial", skills: ["Atualidades", "Tecnologia"], power: "Poder da Juventude", desc: "Bônus e recuperação em cenas de grupo." },
