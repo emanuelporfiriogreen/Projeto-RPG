@@ -15,12 +15,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "SUA_API_KEY_REAL",
-  authDomain: "ordem-rpg-mesa.firebaseapp.com",
-  projectId: "ordem-rpg-mesa",
-  storageBucket: "ordem-rpg-mesa.firebasestorage.app",
-  messagingSenderId: "SEU_SENDER_ID",
-  appId: "SEU_APP_ID"
+  apiKey: "AIzaSyDTz1zlEkmChRJjYWo_Evy9TWlJPEviNx0",
+  authDomain: "ordem-rpg-mesa-20165.firebaseapp.com",
+  projectId: "ordem-rpg-mesa-20165",
+  storageBucket: "ordem-rpg-mesa-20165.firebasestorage.app",
+  messagingSenderId: "841807231156",
+  appId: "1:841807231156:web:09857cb14c9a6a85d4ffe1",
 };
 
 const app = initializeApp(firebaseConfig);
