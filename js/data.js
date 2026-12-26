@@ -303,6 +303,3 @@ export const ITEMS_BY_CATEGORY = {
     { name: "Frasco de Sangue Coletado", cat: "I", spaces: 1, desc: "Amostra biológica para análise ou ritual." }
   ]
 };
-```[cite: 11]
-
-Se quiser que eu também cole aqui o código completo de algum outro arquivo específico (`js/app.js`, `js/origin-engine.js`, `js/firebase.js` ou `index.html`), é só pedir qual deles.
